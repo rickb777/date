@@ -16,7 +16,7 @@ const (
 	// MDYFormat is a typical American representation.
 	MDYFormat = "01/02/2006"
 	// ISOFormat is ISO-8601 YYYY-MM-DD.
-	ISOFormat = "2006-02-01"
+	ISOFormat = "2006-01-02"
 	// DefaultFormat is used by Format() unless a different format is set.
 	DefaultFormat = DMYFormat
 )
