@@ -46,6 +46,14 @@ func TestZeroFormatting(t *testing.T) {
 	is(t, d.Year(), "0001")
 }
 
+func TestISOFormat(t *testing.T) {
+	// ISOFormat must render year-month-day. Using a date whose month and day
+	// differ ensures the two fields are not accidentally transposed (unlike
+	// symmetric dates such as 0001-01-01, where a swap would be invisible).
+	d := NewVDate(date.New(2016, time.February, 7))
+	is(t, d.WithFormat(ISOFormat).Format(), "2016-02-07")
+}
+
 func TestDate(t *testing.T) {
 	d := date.New(2016, 2, 7)
 	vd := NewVDate(d)
