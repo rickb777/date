@@ -16,7 +16,6 @@ func TestBasicFormatting(t *testing.T) {
 	d := NewVDate(date.New(2016, 2, 7))
 	is(t, d.String(), "2016-02-07")
 	is(t, d.Format(), "07/02/2016")
-	is(t, d.WithFormat(MDYFormat).Format(), "02/07/2016")
 	is(t, d.Mon(), "Sun")
 	is(t, d.Monday(), "Sunday")
 	is(t, d.Day2(), "7")
@@ -33,7 +32,6 @@ func TestZeroFormatting(t *testing.T) {
 	d := NewVDate(0)
 	is(t, d.String(), "")
 	is(t, d.Format(), "01/01/0001")
-	is(t, d.WithFormat(ISOFormat).Format(), "0001-01-01")
 	is(t, d.Mon(), date.ZeroDay.String()[:3])
 	is(t, d.Monday(), date.ZeroDay.String())
 	is(t, d.Day2(), "1")
@@ -46,12 +44,12 @@ func TestZeroFormatting(t *testing.T) {
 	is(t, d.Year(), "0001")
 }
 
-func TestISOFormat(t *testing.T) {
-	// ISOFormat must render year-month-day. Using a date whose month and day
-	// differ ensures the two fields are not accidentally transposed (unlike
-	// symmetric dates such as 0001-01-01, where a swap would be invisible).
-	d := NewVDate(date.New(2016, time.February, 7))
-	is(t, d.WithFormat(ISOFormat).Format(), "2016-02-07")
+func TestWithFormat(t *testing.T) {
+	d := NewVDate(date.New(2016, time.February, 14))
+	is(t, d.WithFormat(ISOFormat).Format(), "2016-02-14")
+	is(t, d.WithFormat(DMYFormat).Format(), "14/02/2016")
+	is(t, d.WithFormat(MDYFormat).Format(), "02/14/2016")
+	is(t, d.WithFormat(DefaultFormat).Format(), "14/02/2016")
 }
 
 func TestDate(t *testing.T) {

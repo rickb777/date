@@ -17,9 +17,10 @@ const (
 	MDYFormat = "01/02/2006"
 	// ISOFormat is ISO-8601 YYYY-MM-DD.
 	ISOFormat = "2006-01-02"
-	// DefaultFormat is used by Format() unless a different format is set.
-	DefaultFormat = DMYFormat
 )
+
+// DefaultFormat is used by Format() unless a different format is set.
+var DefaultFormat = DMYFormat
 
 // A VDate holds a Date and provides easy ways to render it, e.g. in Go templates.
 type VDate struct {
