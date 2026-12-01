@@ -63,7 +63,7 @@ func (d Date) WriteTo(w io.Writer) (n64 int64, err error) {
 func (d Date) FormatOrdinal() string {
 	t := decode(d)
 	year := t.Year()
-	ordinal := d.YearDay()
+	ordinal := t.YearDay()
 	if year < 0 {
 		// The sign is part of the field width, so negative years need one
 		// extra column to keep four digits after the sign.

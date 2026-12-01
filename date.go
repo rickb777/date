@@ -177,6 +177,12 @@ func (d Date) Weekday() time.Weekday {
 // Week ranges from 1 to 53. Jan 01 to Jan 03 of year n might belong to
 // week 52 or 53 of year n-1, and Dec 29 to Dec 31 might belong to week 1
 // of year n+1.
+//
+// The first calendar week of a calendar year is the week including the first
+// Thursday of that year. The last calendar week is the week immediately
+// preceding the first calendar week of the next calendar year.
+//
+// See https://www.iso.org/obp/ui#iso:std:iso:8601:-1:ed-1:v1:en:term:3.1.1.23 for details.
 func (d Date) ISOWeek() (year, week int) {
 	return decode(d).ISOWeek()
 }

@@ -32,23 +32,41 @@ func TestDate_String(t *testing.T) {
 func TestDate_FormatOrdinal(t *testing.T) {
 	cases := []struct {
 		value, expected string
+		year, day       int
 	}{
-		{value: "-5000-001", expected: "-5000-001"},
-		{value: "-05000-001", expected: "-5000-001"},
-		{value: "-005000-001", expected: "-5000-001"},
-		{value: "0001-001", expected: "0001-001"},
-		{value: "00000-001", expected: "0000-001"},
-		{value: "1000-001", expected: "1000-001"},
-		{value: "01000-001", expected: "1000-001"},
-		{value: "1970-001", expected: "1970-001"},
-		{value: "001999-365", expected: "1999-365"},
-		{value: "999999-365", expected: "999999-365"},
+		// positive cases
+		{value: "0001-001", expected: "0001-001", year: 0001, day: 1},
+		{value: "0000-001", expected: "0000-001", year: 0000, day: 1},
+		{value: "00000-001", expected: "0000-001", year: 0000, day: 1},
+		{value: "1000-001", expected: "1000-001", year: 1000, day: 1},
+		{value: "01000-037", expected: "1000-037", year: 1000, day: 37},
+		{value: "1970-001", expected: "1970-001", year: 1970, day: 1},
+		{value: "001999-365", expected: "1999-365", year: 1999, day: 365},
+		{value: "999999-365", expected: "999999-365", year: 999999, day: 365},
+		// negative cases
+		{value: "-5000-001", expected: "-5000-001", year: -5000, day: 1},
+		{value: "-05000-001", expected: "-5000-001", year: -5000, day: 1},
+		{value: "-005000-001", expected: "-5000-001", year: -5000, day: 1},
+		{value: "-0001-001", expected: "-0001-001", year: -1, day: 1},
+		{value: "-0009-032", expected: "-0009-032", year: -9, day: 32},
+		{value: "-0099-100", expected: "-0099-100", year: -99, day: 100},
+		{value: "-0999-365", expected: "-0999-365", year: -999, day: 365},
+		{value: "-1000-001", expected: "-1000-001", year: -1000, day: 1},
+		{value: "-5000-001", expected: "-5000-001", year: -5000, day: 1},
 	}
 	for i, c := range cases {
 		d := MustParseISO(c.value)
 		value := d.FormatOrdinal()
 		if value != c.expected {
 			t.Errorf("%d: FormatOrdinal(%v) == %v, want %v", i, c, value, c.value)
+		}
+		year := d.Year()
+		day := d.YearDay()
+		if year != c.year {
+			t.Errorf("%d: FormatOrdinal(%v).Year() == %d, want %d", i, c, year, c.year)
+		}
+		if day != c.day {
+			t.Errorf("%d: FormatOrdinal(%v).YearDay() == %d, want %d", i, c, day, c.day)
 		}
 	}
 }
