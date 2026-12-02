@@ -228,7 +228,19 @@ func parseYYYYMMDD(input, yyyy, mm, dd string, sign int) (Date, error) {
 		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: %w", input, err)
 	}
 
+	if month < 1 || month > 12 {
+		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: month %d is out of range", input, month)
+	}
+
 	t := time.Date(sign*year, time.Month(month), day, 0, 0, 0, 0, time.UTC)
+
+	// time.Date silently normalises out-of-range values (e.g. day 31 of February
+	// rolls into March), which would make ParseISO accept an invalid date and
+	// return the wrong day. As the month is already known to be in range, any
+	// change to the day or month during construction means the day was invalid.
+	if t.Day() != day || t.Month() != time.Month(month) {
+		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: day %d is out of range", input, day)
+	}
 
 	return encode(t), nil
 }
@@ -243,6 +255,13 @@ func parseYYYYOOO(input, yyyy, ooo string, sign int) (Date, error) {
 	}
 
 	t := time.Date(sign*year, time.January, ordinal, 0, 0, 0, 0, time.UTC)
+
+	// A valid ordinal day (1..365, or 366 in a leap year) stays within the same
+	// year. time.Date normalises anything outside that range into an adjacent
+	// year, so a change of year means the ordinal day was out of range.
+	if t.Year() != sign*year {
+		return 0, fmt.Errorf("date.ParseISO: cannot parse ordinal date %q: ordinal day %d is out of range", input, ordinal)
+	}
 
 	return encode(t), nil
 }
