@@ -253,6 +253,15 @@ func TestParseISO_errors(t *testing.T) {
 		{value: "-123-05-06", want: `date.ParseISO: cannot parse "-123-05-06": year has wrong length`},
 		{value: "2018-02-03T0:0:0Z", want: `date.ParseISO: date-time "2018-02-03T0:0:0Z": not a time`},
 		{value: "2018-02-03T0Z", want: `date.ParseISO: date-time "2018-02-03T0Z": not a time`},
+		{value: "2021-13-01", want: `date.ParseISO: cannot parse "2021-13-01": month 13 is out of range`},
+		{value: "2021-00-15", want: `date.ParseISO: cannot parse "2021-00-15": month 0 is out of range`},
+		{value: "2021-02-31", want: `date.ParseISO: cannot parse "2021-02-31": day 31 is out of range`},
+		{value: "2021-04-31", want: `date.ParseISO: cannot parse "2021-04-31": day 31 is out of range`},
+		{value: "2021-01-00", want: `date.ParseISO: cannot parse "2021-01-00": day 0 is out of range`},
+		{value: "20210231", want: `date.ParseISO: cannot parse "20210231": day 31 is out of range`},
+		{value: "2021-400", want: `date.ParseISO: cannot parse ordinal date "2021-400": ordinal day 400 is out of range`},
+		{value: "2021-000", want: `date.ParseISO: cannot parse ordinal date "2021-000": ordinal day 0 is out of range`},
+		{value: "2021-366", want: `date.ParseISO: cannot parse ordinal date "2021-366": ordinal day 366 is out of range`},
 	}
 	for i, c := range cases {
 		t.Run(fmt.Sprintf("%d %s", i, c.value), func(t *testing.T) {
