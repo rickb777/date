@@ -69,7 +69,7 @@ func AutoParseUS(value string) (Date, error) {
 func autoParse(value string, compose func(yyyy, f1, f2 string) string) (Date, error) {
 	abs := strings.TrimSpace(value)
 	if len(abs) == 0 {
-		return 0, errors.New("date.AutoParse: cannot parse a blank string")
+		return 0, syntaxError("date.AutoParse: cannot parse a blank string")
 	}
 
 	sign := ""
@@ -131,19 +131,26 @@ func MustParseISO(value string) Date {
 //   - the common formats ±YYYY-MM-DD and ±YYYYMMDD (e.g. 2006-01-02 and 20060102)
 //   - the ordinal date representation ±YYYY-OOO (e.g. 2006-217)
 //
+// Parsing strictly expects within-range month, day and ordinal numbers; this behaviour is
+// similar to [time.Parse]. For example, "2021-04-31" will give an error because April only
+// has 30 days.
+//
 // # Common date formats
 //
 // For common formats, ParseISO will accept dates with more year digits than the four-digit
 // minimum. A leading plus '+' sign is allowed and ignored. Basic format (without '-'
 // separators) is allowed.
 //
-// If a time field is present, it is ignored. For example, "2018-02-03T00:00:00Z" is parsed as
-// 3rd February 2018.
+// If a time field is present and valid, it is ignored. For example, "2018-02-03T11:22:33Z" is
+// parsed as 3rd February 2018. An error will be returned if the time is invalid, even though
+// it is ignored.
 //
 // # Ordinal dates
 //
-// For ordinal dates, the extended format (including '-') is supported, but the basic format
-// (without '-') is not supported because it could not be distinguished from the YYYYMMDD format.
+// An ordinal date is a year with a day-of-year number. For ordinal dates, the ISO 8601
+// extended format YYYY-OOO (including '-' separator) is supported, but the ISO 8601 basic
+// format YYYYOOO (without '-' separator) is not supported because it could not be reliably
+// distinguished from the YYYYMMDD format. See also ParseOrdinal, which accepts both formats.
 //
 // See also [Parse], which can be used to parse date strings in other formats; however, it
 // only accepts years represented with exactly four digits.
@@ -151,8 +158,40 @@ func MustParseISO(value string) Date {
 // # Background
 //
 //   - https://en.wikipedia.org/wiki/ISO_8601#Dates
+//   - https://en.wikipedia.org/wiki/ISO_8601#Ordinal_dates
 //   - https://www.iso.org/obp/ui#iso:std:iso:8601:-1:ed-1:v1:en:term:3.1.3.1
 func ParseISO(value string) (Date, error) {
+	return parseISO(value, value)
+}
+
+// MustParseOrdinal is as per [ParseOrdinal] except that it panics if the string cannot be
+// parsed. This is intended for setup code; don't use it for user inputs.
+func MustParseOrdinal(value string) Date {
+	d, err := ParseOrdinal(value)
+	if err != nil {
+		panic(err)
+	}
+	return d
+}
+
+// ParseOrdinal parses an ISO 8601 ordinal date representation
+//
+//   - basic format ±YYYYOOO (e.g. 2006217)
+//   - extended format ±YYYY-OOO (e.g. 2006-217)
+//
+// Parsing strictly expects ordinal numbers in the range 001 to 365 (non-leap year)
+// or to 366 (leap year).
+//
+// # Background
+//
+//   - https://en.wikipedia.org/wiki/ISO_8601#Ordinal_dates
+func ParseOrdinal(value string) (Date, error) {
+	ll := len(value)
+	ord := ll - 3
+	if ll > 4 && value[ord-1] != '-' {
+		extended := value[:ord] + "-" + value[ord:]
+		return parseISO(value, extended)
+	}
 	return parseISO(value, value)
 }
 
@@ -173,7 +212,7 @@ func parseISO(input, value string) (Date, error) {
 	tee := strings.IndexByte(abs, 'T')
 	if tee >= 8 {
 		if !timeRegex1.MatchString(abs[tee:]) {
-			return 0, fmt.Errorf("date.ParseISO: date-time %q: not a time", value)
+			return 0, syntaxError("date.ParseISO: date-time %q: not a time", value)
 		}
 		abs = abs[:tee]
 	}
@@ -187,7 +226,7 @@ func parseISO(input, value string) (Date, error) {
 		fm := ln - 4
 		fd := ln - 2
 		if fm < 0 || fd < 0 {
-			return 0, fmt.Errorf("date.ParseISO: cannot parse %q: too short", input)
+			return 0, syntaxError("date.ParseISO: cannot parse %q: too short", input)
 		}
 
 		return parseYYYYMMDD(input, abs[:fm], abs[fm:fd], abs[fd:], sign)
@@ -200,10 +239,6 @@ func parseISO(input, value string) (Date, error) {
 		fm2 := dash2
 		fd1 := dash2 + 1
 
-		if abs[fm2] != '-' {
-			return 0, fmt.Errorf("date.ParseISO: cannot parse %q: incorrect syntax for date yyyy-mm-dd", input)
-		}
-
 		return parseYYYYMMDD(input, abs[:fy1], abs[fm1:fm2], abs[fd1:], sign)
 	}
 
@@ -212,46 +247,46 @@ func parseISO(input, value string) (Date, error) {
 	fo1 := dash1 + 1
 
 	if len(abs) != fo1+3 {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: incorrect length for ordinal date yyyy-ooo", input)
+		return 0, syntaxError("date.ParseISO: cannot parse %q: incorrect length for ordinal date yyyy-ooo", input)
 	}
 
 	return parseYYYYOOO(input, abs[:fy1], abs[fo1:], sign)
 }
 
 func parseYYYYMMDD(input, yyyy, mm, dd string, sign int) (Date, error) {
-	year, e1 := parseField(yyyy, "year", 4, -1)
-	month, e2 := parseField(mm, "month", -1, 2)
-	day, e3 := parseField(dd, "day", -1, 2)
+	year, e1 := parseField[int](yyyy, "year", 4, -1)
+	month, e2 := parseField[time.Month](mm, "month", -1, 2)
+	day, e3 := parseField[int](dd, "day", -1, 2)
 
 	err := errors.Join(e1, e2, e3)
 	if err != nil {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: %w", input, err)
+		return 0, syntaxError("date.ParseISO: cannot parse %q: %v", input, err)
 	}
 
-	if month < 1 || month > 12 {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: month %d is out of range", input, month)
+	if month < time.January || month > time.December {
+		return 0, outOfRangeError("month", "date.ParseISO: cannot parse %q: month %d is out of range", input, month)
 	}
 
-	t := time.Date(sign*year, time.Month(month), day, 0, 0, 0, 0, time.UTC)
+	t := time.Date(sign*year, month, day, 0, 0, 0, 0, time.UTC)
 
 	// time.Date silently normalises out-of-range values (e.g. day 31 of February
 	// rolls into March), which would make ParseISO accept an invalid date and
 	// return the wrong day. As the month is already known to be in range, any
 	// change to the day or month during construction means the day was invalid.
-	if t.Day() != day || t.Month() != time.Month(month) {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse %q: day %d is out of range", input, day)
+	if t.Day() != day || t.Month() != month {
+		return 0, outOfRangeError("day", "date.ParseISO: cannot parse %q: day %d is out of range", input, day)
 	}
 
 	return encode(t), nil
 }
 
 func parseYYYYOOO(input, yyyy, ooo string, sign int) (Date, error) {
-	year, e1 := parseField(yyyy, "year", 4, -1)
-	ordinal, e2 := parseField(ooo, "ordinal", -1, 3)
+	year, e1 := parseField[int](yyyy, "year", 4, -1)
+	ordinal, e2 := parseField[int](ooo, "ordinal", -1, 3)
 
 	err := errors.Join(e1, e2)
 	if err != nil {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse ordinal date %q: %w", input, err)
+		return 0, syntaxError("date.ParseISO: cannot parse ordinal date %q: %v", input, err)
 	}
 
 	t := time.Date(sign*year, time.January, ordinal, 0, 0, 0, 0, time.UTC)
@@ -260,7 +295,7 @@ func parseYYYYOOO(input, yyyy, ooo string, sign int) (Date, error) {
 	// year. time.Date normalises anything outside that range into an adjacent
 	// year, so a change of year means the ordinal day was out of range.
 	if t.Year() != sign*year {
-		return 0, fmt.Errorf("date.ParseISO: cannot parse ordinal date %q: ordinal day %d is out of range", input, ordinal)
+		return 0, outOfRangeError("ordinal day", "date.ParseISO: cannot parse ordinal date %q: ordinal day %d is out of range", input, ordinal)
 	}
 
 	return encode(t), nil
@@ -268,7 +303,7 @@ func parseYYYYOOO(input, yyyy, ooo string, sign int) (Date, error) {
 
 var timeRegex1 = regexp.MustCompile(`^T(?:[0-9]{2}(?:[0-9]{2}){0,2}|[0-9]{2}:[0-9]{2}(?::[0-9]{2})?)(?:[.,][0-9]+)?(?:Z|[+-][0-9]{2}(?::?[0-9]{2})?)?$`)
 
-func parseField(field, name string, minLength, requiredLength int) (int, error) {
+func parseField[T ~int](field, name string, minLength, requiredLength int) (T, error) {
 	if (minLength > 0 && len(field) < minLength) || (requiredLength > 0 && len(field) != requiredLength) {
 		return 0, fmt.Errorf("%s has wrong length", name)
 	}
@@ -276,7 +311,7 @@ func parseField(field, name string, minLength, requiredLength int) (int, error) 
 	if err != nil {
 		return 0, fmt.Errorf("invalid %s", name)
 	}
-	return number, nil
+	return T(number), nil
 }
 
 // MustParse is as per Parse except that it panics if the string cannot be parsed.
@@ -311,4 +346,29 @@ func Parse(layout, value string) (Date, error) {
 		return 0, err
 	}
 	return encode(t), nil
+}
+
+// Error is returned by the parsing functions if the input is invalid.
+type Error struct {
+	Message string
+	// OutOfRangeField contains the name of the field that was out of
+	// range, if there was one. This is blank for most syntax errors.
+	OutOfRangeField string
+}
+
+func syntaxError(msg string, args ...any) *Error {
+	return &Error{
+		Message: fmt.Sprintf(msg, args...),
+	}
+}
+
+func outOfRangeError(field, msg string, args ...any) *Error {
+	return &Error{
+		Message:         fmt.Sprintf(msg, args...),
+		OutOfRangeField: field,
+	}
+}
+
+func (e *Error) Error() string {
+	return e.Message
 }

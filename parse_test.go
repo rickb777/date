@@ -268,8 +268,63 @@ func TestParseISO_errors(t *testing.T) {
 			d, err := ParseISO(c.value)
 			if err == nil {
 				t.Errorf("ParseISO(%v) == %v", c, d)
+			} else if err.Error() != c.want {
+				t.Errorf("got %s\nwant %s", err.Error(), c.want)
 			}
-			if err.Error() != c.want {
+		})
+	}
+}
+
+func TestParseOrdinal(t *testing.T) {
+	cases := []struct {
+		value string
+		year  int
+		month time.Month
+		day   int
+	}{
+		// yyyy-ooo ordinal cases
+		{value: "2004-001", year: 2004, month: time.January, day: 1},
+		{value: "2004-060", year: 2004, month: time.February, day: 29},
+		{value: "2004-366", year: 2004, month: time.December, day: 31},
+		{value: "2003-365", year: 2003, month: time.December, day: 31},
+		// yyyyooo ordinal cases
+		{value: "2004001", year: 2004, month: time.January, day: 1},
+		{value: "2004060", year: 2004, month: time.February, day: 29},
+		{value: "2004366", year: 2004, month: time.December, day: 31},
+		{value: "2003365", year: 2003, month: time.December, day: 31},
+	}
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%d %s", i, c.value), func(t *testing.T) {
+			d := MustParseOrdinal(c.value)
+			year, month, day := d.Date()
+			if year != c.year || month != c.month || day != c.day {
+				t.Errorf("ParseISO(%v) == %v, want (%v, %v, %v)", c.value, d, c.year, c.month, c.day)
+			}
+		})
+	}
+}
+
+func TestParseOrdinal_errors(t *testing.T) {
+	cases := []struct {
+		value string
+		want  string
+	}{
+		{value: "2011-400", want: `date.ParseISO: cannot parse ordinal date "2011-400": ordinal day 400 is out of range`},
+		{value: "2011-000", want: `date.ParseISO: cannot parse ordinal date "2011-000": ordinal day 0 is out of range`},
+		{value: "2011-366", want: `date.ParseISO: cannot parse ordinal date "2011-366": ordinal day 366 is out of range`},
+		{value: "2004-367", want: `date.ParseISO: cannot parse ordinal date "2004-367": ordinal day 367 is out of range`},
+		{value: "2021400", want: `date.ParseISO: cannot parse ordinal date "2021400": ordinal day 400 is out of range`},
+		{value: "2021000", want: `date.ParseISO: cannot parse ordinal date "2021000": ordinal day 0 is out of range`},
+		{value: "2021366", want: `date.ParseISO: cannot parse ordinal date "2021366": ordinal day 366 is out of range`},
+		{value: "2020367", want: `date.ParseISO: cannot parse ordinal date "2020367": ordinal day 367 is out of range`},
+		{value: "2020abc", want: `date.ParseISO: cannot parse ordinal date "2020abc": invalid ordinal`},
+	}
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%d %s", i, c.value), func(t *testing.T) {
+			d, err := ParseOrdinal(c.value)
+			if err == nil {
+				t.Errorf("ParseISO(%v) == %v", c, d)
+			} else if err.Error() != c.want {
 				t.Errorf("got %s\nwant %s", err.Error(), c.want)
 			}
 		})
