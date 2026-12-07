@@ -1,13 +1,13 @@
+github.com/asp24/decimal v0.2.1 h1:r+vw/USMQDQidKKyP+uMKskgOFuvKcPyhYNXUIYNZUs=
+github.com/asp24/decimal v0.2.1/go.mod h1:BQxKmSVuyCMbKv5NxqtcxIP4VdIDUovhjyr93wea3bU=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
-github.com/govalues/decimal v0.1.36 h1:dojDpsSvrk0ndAx8+saW5h9WDIHdWpIwrH/yhl9olyU=
-github.com/govalues/decimal v0.1.36/go.mod h1:Ee7eI3Llf7hfqDZtpj8Q6NCIgJy1iY3kH1pSwDrNqlM=
 github.com/magefile/mage v1.17.2 h1:fyXVu1eadI8Ap1HCCNgEhJ5McIWiYhLR8uol64ZZc40=
 github.com/magefile/mage v1.17.2/go.mod h1:Yj51kqllmsgFpvvSzgrZPK9WtluG3kUhFaBUVLo4feA=
 github.com/rickb777/expect v1.3.4 h1:b51hSqdTDdH8xY2y6DgHRNkxKtsAAKIQFNZ7Lf0PbOA=
 github.com/rickb777/expect v1.3.4/go.mod h1:YQhUXHEeFrxMrH/NNwISBCgt+A82EC4Xvx3E5/2q+DE=
-github.com/rickb777/period v1.3.0 h1:96E7t/ByuBE6XweUM5tVn+Yi7q3zFmoxiGBd5/9bT4Y=
-github.com/rickb777/period v1.3.0/go.mod h1:QkzN/ec7c1vcp0/smCTqHKKmChkm+anFfLe3y0GuiXY=
+github.com/rickb777/period v1.4.0 h1:vnlupBUssIuZzoV3Soyrsvvmn7GYRtFiQZSYmdHoljE=
+github.com/rickb777/period v1.4.0/go.mod h1:+WgUFxgWtF2lDroBzDCbP/1UqzTZhcH+r+T0muxeKzU=
 github.com/rickb777/plural/v2 v2.1.1 h1:PnnkkMn62hxJIfdBWaPKH3jUFJQliqqGEqHAYhnINVs=
 github.com/rickb777/plural/v2 v2.1.1/go.mod h1:VQ7T01f3Xi9EqnIE0vMBw3351Bj2xWVle4TOccdlB7I=
 golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=

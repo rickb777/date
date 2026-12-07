@@ -9,7 +9,7 @@ import (
 	"testing"
 	time "time"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 	"github.com/rickb777/date/v2"
 	. "github.com/rickb777/date/v2/clock"
 	"github.com/rickb777/period"
