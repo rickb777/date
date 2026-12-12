@@ -20,6 +20,7 @@ func TestAutoParse_both(t *testing.T) {
 		{value: "01-01-1970", year: 1970, month: time.January, day: 1},
 		{value: "+1970-01-01", year: 1970, month: time.January, day: 1},
 		{value: "+01970-01-02", year: 1970, month: time.January, day: 2},
+		{value: "1969／12／31", year: 1969, month: time.December, day: 31},
 		{value: "1969/12/31", year: 1969, month: time.December, day: 31},
 		{value: "1969.12.31", year: 1969, month: time.December, day: 31},
 		{value: "1969-12-31", year: 1969, month: time.December, day: 31},
@@ -82,6 +83,7 @@ func TestAutoParse(t *testing.T) {
 		day   int
 	}{
 		{value: " 31/12/1969 ", year: 1969, month: time.December, day: 31},
+		{value: " 5／6／1905 ", year: 1905, month: time.June, day: 5},
 		{value: " 5/6/1905 ", year: 1905, month: time.June, day: 5},
 	}
 	for i, c := range cases {
@@ -103,6 +105,7 @@ func TestAutoParseUS(t *testing.T) {
 		day   int
 	}{
 		{value: " 12/31/1969 ", year: 1969, month: time.December, day: 31},
+		{value: " 6／5／1905 ", year: 1905, month: time.June, day: 5},
 		{value: " 6/5/1905 ", year: 1905, month: time.June, day: 5},
 	}
 	for i, c := range cases {
@@ -113,6 +116,15 @@ func TestAutoParseUS(t *testing.T) {
 				t.Errorf("ParseISO(%v) == %v, want (%v, %v, %v)", c.value, d, c.year, c.month, c.day)
 			}
 		})
+	}
+}
+
+func TestAutoParseMixedUnicodeSeparators(t *testing.T) {
+	// Fullwidth slash and fullwidth full stop share their first UTF-8 byte.
+	for _, parse := range []func(string) (Date, error){AutoParse, AutoParseUS} {
+		if _, err := parse("1969／12．31"); err == nil {
+			t.Fatal("accepted mixed Unicode separators")
+		}
 	}
 }
 

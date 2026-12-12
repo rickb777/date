@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 // MustAutoParse is as per [AutoParse] except that it panics if the string cannot be parsed.
@@ -81,34 +82,34 @@ func autoParse(value string, compose func(yyyy, f1, f2 string) string) (Date, er
 	if len(abs) >= 8 {
 		i1 := -1
 		i2 := -1
+		var first, last rune
 		for i, r := range abs {
 			if unicode.IsPunct(r) {
 				if i1 < 0 {
-					i1 = i
+					i1, first = i, r
 				} else {
-					i2 = i
+					i2, last = i, r
 				}
 			}
 		}
 
-		if i1 >= 4 && i2 > i1 && abs[i1] == abs[i2] {
+		if i1 >= 4 && i2 > i1 && first == last {
 			// just normalise the punctuation
-			a := []byte(abs)
-			a[i1] = '-'
-			a[i2] = '-'
-			abs = string(a)
+			width := utf8.RuneLen(first)
+			abs = abs[:i1] + "-" + abs[i1+width:i2] + "-" + abs[i2+width:]
 
-		} else if i1 >= 1 && i2 > i1 && abs[i1] == abs[i2] {
+		} else if i1 >= 1 && i2 > i1 && first == last {
 			// harder case - need to swap the field order
-			f1 := abs[0:i1]      // day or month
-			f2 := abs[i1+1 : i2] // month or day
+			f1 := abs[0:i1] // day or month
+			width := utf8.RuneLen(first)
+			f2 := abs[i1+width : i2] // month or day
 			if len(f1) == 1 {
 				f1 = "0" + f1
 			}
 			if len(f2) == 1 {
 				f2 = "0" + f2
 			}
-			yyyy := abs[i2+1:]
+			yyyy := abs[i2+width:]
 			abs = compose(yyyy, f2, f1)
 		}
 	}
