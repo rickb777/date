@@ -317,13 +317,17 @@ func parseTimeAndPeriod(sa, sb string, loc *time.Location, sign time.Duration) (
 		return TimeSpan{}, e2
 	}
 
+	if sign < 0 {
+		pe = pe.Negate()
+	}
+
 	du, precise := pe.Duration()
 	if precise {
-		return TimeSpan{t1, sign * du}, nil
+		return TimeSpan{t1, du}, nil
 	}
 
 	t2, _ := pe.AddTo(t1)
-	return TimeSpan{t1, sign * t2.Sub(t1)}, nil
+	return TimeSpan{t1, t2.Sub(t1)}, nil
 }
 
 func parseTimeInLocation(text string, loc *time.Location) (time.Time, error) {

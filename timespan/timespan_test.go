@@ -228,6 +228,7 @@ func TestTSParseInLocation(t *testing.T) {
 	// just before start of daylight savings
 	t0325a := time.Date(2015, 3, 25, 10, 13, 14, 0, time.UTC)
 	t0325b := time.Date(2015, 3, 25, 11, 13, 14, 0, time.UTC)
+	t0401 := time.Date(2015, 4, 1, 9, 13, 14, 0, time.UTC)
 
 	cases := []struct {
 		start    time.Time
@@ -243,10 +244,14 @@ func TestTSParseInLocation(t *testing.T) {
 		{text: "20150120T111314/+PT1M", start: t0120.In(berlin), duration: time.Minute},
 		{text: "20150120T111314/-PT1M", start: t0120.In(berlin), duration: -time.Minute},
 		{text: "PT1M/+20150120T111314", start: t0120.In(berlin), duration: -time.Minute},
+		{text: "-PT1M/20150120T111314", start: t0120.In(berlin), duration: time.Minute},
 		{text: "20150325T101314Z/P2W", start: t0325a, duration: 336 * time.Hour},
 		{text: "20150120T111314/P3D", start: t0120.In(berlin), duration: 72 * time.Hour},
 		// This case has the daylight-savings clock shift
 		{text: "20150325T111314/P1W", start: t0325a.In(berlin), duration: 167 * time.Hour},
+		{text: "P1M/20150325T101314Z", start: t0325a, duration: -672 * time.Hour},
+		// The same clock shift, with the period before the end time
+		{text: "P1W/20150401T111314", start: t0401.In(berlin), duration: -167 * time.Hour},
 	}
 
 	for i, c := range cases {
