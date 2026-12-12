@@ -10,6 +10,8 @@ import (
 	time "time"
 )
 
+// '／' is the fullwidth solidus character
+
 func TestAutoParse_both(t *testing.T) {
 	cases := []struct {
 		value string
