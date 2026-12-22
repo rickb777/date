@@ -126,8 +126,8 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 	ns := 0
 
 	if hh != "" {
-		h, err = strconv.Atoi(hh)
-		if err != nil {
+		h, err = parseDigits(hh)
+		if err != nil || (mod > 0 && h > mod) {
 			return 0, parseError(input)
 		}
 	}
@@ -137,14 +137,14 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 	}
 
 	if mm != "" {
-		m, err = strconv.Atoi(mm)
+		m, err = parseDigits(mm)
 		if err != nil {
 			return 0, parseError(input)
 		}
 	}
 
 	if ss != "" {
-		s, err = strconv.Atoi(ss)
+		s, err = parseDigits(ss)
 		if err != nil {
 			return 0, parseError(input)
 		}
@@ -154,7 +154,7 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 
 	if fracs != "" {
 		fracs = (fracs + strings.Repeat("0", zeros))[:9]
-		ns, err = strconv.Atoi(fracs)
+		ns, err = parseDigits(fracs)
 		if err != nil {
 			return 0, parseError(input)
 		}
@@ -162,6 +162,12 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 	}
 
 	return c, nil
+}
+
+// parseDigits is like strconv.Atoi except that a sign is not allowed.
+func parseDigits(s string) (int, error) {
+	n, err := strconv.ParseUint(s, 10, 31)
+	return int(n), err
 }
 
 func parseError(hms string) error {
