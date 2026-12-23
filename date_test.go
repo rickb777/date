@@ -153,6 +153,47 @@ func TestDate_Time(t *testing.T) {
 	}
 }
 
+func TestDate_Time_daylightSaving(t *testing.T) {
+	cases := []struct {
+		zone string
+		d    Date
+		c    clock.Clock
+		exp  string
+	}{
+		// clocks go forward at 01:00 UTC
+		{zone: "Europe/London", d: New(2015, time.March, 29), c: 0, exp: "2015-03-29T00:00:00Z"},
+		{zone: "Europe/London", d: New(2015, time.March, 29), c: clock.New(0, 30, 0, 0), exp: "2015-03-29T00:30:00Z"},
+		{zone: "Europe/London", d: New(2015, time.March, 29), c: clock.New(1, 30, 0, 0), exp: "2015-03-29T02:30:00+01:00"}, // skipped
+		{zone: "Europe/London", d: New(2015, time.March, 29), c: clock.New(12, 1, 2, 3), exp: "2015-03-29T12:01:02.003+01:00"},
+		{zone: "Europe/London", d: New(2015, time.March, 29), c: clock.Day, exp: "2015-03-30T00:00:00+01:00"},
+		{zone: "Europe/London", d: New(2015, time.March, 30), c: -clock.Hour, exp: "2015-03-29T23:00:00+01:00"},
+		// clocks go back at 01:00 UTC
+		{zone: "Europe/London", d: New(2015, time.October, 25), c: 0, exp: "2015-10-25T00:00:00+01:00"},
+		{zone: "Europe/London", d: New(2015, time.October, 25), c: clock.Noon, exp: "2015-10-25T12:00:00Z"},
+		// the change has already happened by midnight UTC
+		{zone: "Australia/Sydney", d: New(2015, time.October, 4), c: 0, exp: "2015-10-04T00:00:00+10:00"},
+		{zone: "Australia/Sydney", d: New(2015, time.October, 4), c: clock.Noon, exp: "2015-10-04T12:00:00+11:00"},
+		{zone: "Australia/Sydney", d: New(2015, time.April, 5), c: 0, exp: "2015-04-05T00:00:00+11:00"},
+		{zone: "America/New_York", d: New(2015, time.March, 8), c: 0, exp: "2015-03-08T00:00:00-05:00"},
+		{zone: "America/New_York", d: New(2015, time.March, 8), c: clock.Noon, exp: "2015-03-08T12:00:00-04:00"},
+		// midnight itself is skipped
+		{zone: "America/Sao_Paulo", d: New(2015, time.October, 18), c: 0, exp: "2015-10-18T01:00:00-02:00"},
+		{zone: "Asia/Beirut", d: New(2015, time.March, 29), c: 0, exp: "2015-03-29T01:00:00+03:00"},
+	}
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%d %s %s %s", i, c.zone, c.d, c.c), func(t *testing.T) {
+			loc, err := time.LoadLocation(c.zone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := c.d.Time(c.c, loc).Format(time.RFC3339Nano)
+			if got != c.exp {
+				t.Errorf("%d: %v.Time(%v, %s) == %s, want %s", i, c.d, c.c, c.zone, got, c.exp)
+			}
+		})
+	}
+}
+
 func TestDate_LastDayOfMonth(t *testing.T) {
 	cases := []struct {
 		d   Date

@@ -126,10 +126,25 @@ func (d Date) MidnightIn(loc *time.Location) time.Time {
 // Time returns a [time.Time] value corresponding to a clock time on the given date d,
 // relative to the specified time zone. A common use-case is to obtain the midnight
 // time, for which the clock value is simply zero.
+//
+// If daylight saving skips the clock time on that date, the result is later by the
+// amount skipped. For example, 01:30 becomes 02:30 when 01:00 to 02:00 is skipped.
 func (d Date) Time(clock clock.Clock, loc *time.Location) time.Time {
-	t := decode(d).In(loc)
+	year, month, day := d.Date()
+	ns := time.Duration(clock)
+	sec, nsec := int(ns/time.Second), int(ns%time.Second)
+	hour, sec := sec/3600, sec%3600
+
+	t := time.Date(year, month, day, hour, 0, sec, nsec, loc)
+
+	// time.Date may resolve a skipped clock time to an earlier one, which for
+	// midnight would be on the previous day.
 	_, offset := t.Zone()
-	return t.Add(time.Duration(-offset) * time.Second).Add(time.Duration(clock))
+	wanted := time.Date(year, month, day, hour, 0, sec, nsec, time.UTC)
+	if skipped := wanted.Unix() - (t.Unix() + int64(offset)); skipped > 0 {
+		t = t.Add(time.Duration(skipped) * time.Second)
+	}
+	return t
 }
 
 // Date returns the year, month, and day of d.

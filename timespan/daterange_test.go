@@ -41,7 +41,7 @@ var (
 var london *time.Location = mustLoadLocation("Europe/London")
 
 func mustLoadLocation(name string) *time.Location {
-	loc, err := time.LoadLocation("Europe/London")
+	loc, err := time.LoadLocation(name)
 	if err != nil {
 		panic(err)
 	}
@@ -363,6 +363,11 @@ func TestDurationInZoneWithDaylightSaving(t *testing.T) {
 	isEq(t, 0, OneDayRange(d0329).DurationIn(london), time.Hour*23)
 	isEq(t, 0, OneDayRange(d1025).DurationIn(london), time.Hour*25)
 	isEq(t, 0, BetweenDates(d0328, d0331).DurationIn(london), time.Hour*71)
+
+	sydney := mustLoadLocation("Australia/Sydney")
+	d1004 := New(2015, time.October, 4) // clocks go forward (Sydney)
+	isEq(t, 0, OneDayRange(d1004-1).DurationIn(sydney), time.Hour*24)
+	isEq(t, 0, OneDayRange(d1004).DurationIn(sydney), time.Hour*23)
 }
 
 func isEq(t *testing.T, i int, a, b interface{}, msg ...interface{}) {
