@@ -237,6 +237,32 @@ func TestParseISORejectsMalformedTimeSuffix(t *testing.T) {
 	}
 }
 
+func TestParseISO_timeFieldRange(t *testing.T) {
+	want := New(2024, time.February, 3)
+	for _, value := range []string{
+		"T00", "T23", "T2359", "T235959", "T23:59", "T23:59:59", "T23:59:59.999Z",
+		"T235960Z", "T23:59:60Z",
+		"T24", "T2400", "T240000", "T24:00", "T24:00:00", "T24:00:00.000Z",
+		"T12:30:00+23:59", "T12:30:00-0930",
+	} {
+		if d, err := ParseISO("2024-02-03" + value); err != nil || d != want {
+			t.Errorf("ParseISO(%q) == %v, %v, want %v", "2024-02-03"+value, d, err, want)
+		}
+	}
+
+	for _, value := range []string{
+		"T25", "T2500", "T25:00:00Z", "T99:99:99Z",
+		"T1260", "T126000", "T12:60", "T12:60:00Z",
+		"T120061", "T12:00:61Z",
+		"T2401", "T24:01", "T24:00:01", "T24:00:00.5Z",
+		"T12:30:00+24:00", "T12:30:00+01:60", "T12:30:00-0160",
+	} {
+		if _, err := ParseISO("2024-02-03" + value); err == nil {
+			t.Errorf("ParseISO(%q) accepted out-of-range time", "2024-02-03"+value)
+		}
+	}
+}
+
 func TestParseISO_errors(t *testing.T) {
 	cases := []struct {
 		value string

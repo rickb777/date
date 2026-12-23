@@ -302,7 +302,12 @@ func parseYYYYOOO(input, yyyy, ooo string, sign int) (Date, error) {
 	return encode(t), nil
 }
 
-var timeRegex1 = regexp.MustCompile(`^T(?:[0-9]{2}(?:[0-9]{2}){0,2}|[0-9]{2}:[0-9]{2}(?::[0-9]{2})?)(?:[.,][0-9]+)?(?:Z|[+-][0-9]{2}(?::?[0-9]{2})?)?$`)
+// timeRegex1 matches an ISO 8601 time in basic or extended format. Its fields must be within range;
+// this includes 24:00:00 (midnight at the end of the day) and a seconds value of 60 (a leap second).
+var timeRegex1 = regexp.MustCompile(`^T(?:` +
+	`(?:[01][0-9]|2[0-3])(?:(?:[0-5][0-9]){0,2}|[0-5][0-9]60|:[0-5][0-9](?::(?:[0-5][0-9]|60))?)(?:[.,][0-9]+)?` +
+	`|24(?:(?:00){0,2}|:00(?::00)?)(?:[.,]0+)?` +
+	`)(?:Z|[+-](?:[01][0-9]|2[0-3])(?::?[0-5][0-9])?)?$`)
 
 func parseField[T ~int](field, name string, minLength, requiredLength int) (T, error) {
 	if (minLength > 0 && len(field) < minLength) || (requiredLength > 0 && len(field) != requiredLength) {
