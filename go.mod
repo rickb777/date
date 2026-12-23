@@ -7,7 +7,7 @@ require github.com/rickb777/plural/v2 v2.1.1 // indirect
 require (
 	github.com/asp24/decimal v0.2.1
 	github.com/magefile/mage v1.17.2
-	github.com/rickb777/period v1.5.0
+	github.com/rickb777/period v1.5.1
 	golang.org/x/text v0.45.0
 )
 
