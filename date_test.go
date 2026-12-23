@@ -287,6 +287,12 @@ func TestDate_AddPeriod(t *testing.T) {
 		{in: New(1974, time.January, 1), delta: period.NewHMS(1, 2, 3), expected: New(1974, time.January, 1)},
 		{in: New(1975, time.January, 1), delta: period.NewHMS(24, 2, 3), expected: New(1975, time.January, 2)},
 		{in: New(1975, time.January, 1), delta: period.NewHMS(0, 1440, 0), expected: New(1975, time.January, 2)},
+		{in: New(1976, time.March, 1), delta: period.NewHMS(-1, 0, 0), expected: New(1976, time.March, 1)},
+		{in: New(1976, time.March, 1), delta: period.NewHMS(-24, 0, 0), expected: New(1976, time.February, 29)},
+		{in: New(1976, time.March, 1), delta: period.NewHMS(-24, -2, -3), expected: New(1976, time.February, 29)},
+		{in: New(1977, time.January, 3), delta: period.New(0, 0, 0, -1, -1, 0, 0), expected: New(1977, time.January, 2)},
+		{in: New(1977, time.January, 3), delta: period.New(0, 0, 0, 1, -1, 0, 0), expected: New(1977, time.January, 4)},
+		{in: New(1977, time.January, 3), delta: period.New(0, 0, 0, -1, 1, 0, 0), expected: New(1977, time.January, 2)},
 	}
 	for i, c := range cases {
 		t.Run(fmt.Sprintf("%d %s", i, c.in), func(t *testing.T) {

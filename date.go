@@ -225,6 +225,10 @@ func (d Date) AddDate(years, months, days int) Date {
 // more that 24 hours in the hours/minutes/seconds fields
 func (d Date) AddPeriod(delta period.Period) Date {
 	t1 := decode(d)
+	if hms, _ := delta.OnlyHMS().Duration(); hms < 0 {
+		// start at the end of the day so that less than 24 hours stays on the same day
+		t1 = t1.Add(24*time.Hour - time.Nanosecond)
+	}
 	t2, _ := delta.AddTo(t1)
 	return encode(t2)
 }
