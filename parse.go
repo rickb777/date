@@ -313,7 +313,9 @@ func parseField[T ~int](field, name string, minLength, requiredLength int) (T, e
 	if (minLength > 0 && len(field) < minLength) || (requiredLength > 0 && len(field) != requiredLength) {
 		return 0, fmt.Errorf("%s has wrong length", name)
 	}
-	number, err := strconv.Atoi(field)
+	// The sign of the year is handled by the caller, so the fields themselves
+	// must contain only digits (strconv.Atoi would also accept '+' or '-').
+	number, err := strconv.ParseUint(field, 10, strconv.IntSize-1)
 	if err != nil {
 		return 0, fmt.Errorf("invalid %s", name)
 	}
