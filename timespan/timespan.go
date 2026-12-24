@@ -106,7 +106,8 @@ func (ts TimeSpan) ShiftBy(d time.Duration) TimeSpan {
 // in which case it is possible that the end of the time span will appear to be before the
 // start. However, the result is normalised so that the resulting start is the lesser value.
 func (ts TimeSpan) ExtendBy(d time.Duration) TimeSpan {
-	return TimeSpan{ts.mark, ts.duration + d}.Normalise()
+	tsn := ts.Normalise()
+	return TimeSpan{tsn.mark, tsn.duration + d}.Normalise()
 }
 
 // ExtendWithoutWrapping lengthens the time span by a specified amount. The parameter may be
