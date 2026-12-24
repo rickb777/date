@@ -77,6 +77,17 @@ func TestTSExtendBy(t *testing.T) {
 	isEq(t, 0, ts2.Mark(), t0327)
 	isEq(t, 0, ts2.Duration(), time.Hour*24)
 	isEq(t, 0, ts2.End(), t0328)
+
+	// a negative duration, i.e. the mark is at the end
+	ts3 := TimeSpanOf(t0328, -time.Hour*24).ExtendBy(time.Hour * 24)
+	isEq(t, 0, ts3.Mark(), t0327)
+	isEq(t, 0, ts3.Duration(), time.Hour*48)
+	isEq(t, 0, ts3.End(), t0329)
+
+	ts4 := TimeSpanOf(t0329, -time.Hour*48).ExtendBy(-time.Hour * 24)
+	isEq(t, 0, ts4.Mark(), t0327)
+	isEq(t, 0, ts4.Duration(), time.Hour*24)
+	isEq(t, 0, ts4.End(), t0328)
 }
 
 func TestTSExtendWithoutWrapping(t *testing.T) {
