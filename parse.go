@@ -83,7 +83,9 @@ func autoParse(value string, compose func(yyyy, f1, f2 string) string) (Date, er
 		i1 := -1
 		i2 := -1
 		var first, last rune
-		for i, r := range abs {
+		// Leave punctuation in the time and offset for parseISO to validate.
+		datePart, _, _ := strings.Cut(abs, "T")
+		for i, r := range datePart {
 			if unicode.IsPunct(r) {
 				if i1 < 0 {
 					i1, first = i, r
