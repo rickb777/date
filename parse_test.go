@@ -50,6 +50,8 @@ func TestAutoParse_both(t *testing.T) {
 		{value: "+12340506", year: 1234, month: time.May, day: 6},
 		{value: "-00191012", year: -19, month: time.October, day: 12},
 		{value: " -00191012 ", year: -19, month: time.October, day: 12},
+		{value: "20240229T12:34:56Z", year: 2024, month: time.February, day: 29},
+		{value: "20240229T12:34+01:00", year: 2024, month: time.February, day: 29},
 		// yyyy-ooo ordinal cases
 		{value: "2004-001", year: 2004, month: time.January, day: 1},
 		{value: "2004-060", year: 2004, month: time.February, day: 29},
@@ -148,6 +150,7 @@ func TestAutoParse_errors(t *testing.T) {
 		"+100-02-03",
 		"-123-05-06",
 		"20210506T0Z",
+		"20240229T12:60:00Z",
 		"2021-05-06T0:0:0Z",
 		"--",
 		"",
