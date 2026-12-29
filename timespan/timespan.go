@@ -349,7 +349,7 @@ func parseTimeInLocation(text string, loc *time.Location) (time.Time, error) {
 // This implements the encoding.TextUnmarshaler interface.
 func (ts *TimeSpan) UnmarshalText(text []byte) (err error) {
 	loc := time.Local
-	if ts != nil {
+	if ts != nil && ts.mark != (time.Time{}) {
 		loc = ts.mark.Location()
 	}
 	*ts, err = ParseRFC5545InLocation(string(text), loc)
