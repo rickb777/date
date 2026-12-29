@@ -138,19 +138,18 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 
 	if mm != "" {
 		m, err = parseDigits(mm)
-		if err != nil {
+		if err != nil || m > 59 {
 			return 0, parseError(input)
 		}
 	}
 
 	if ss != "" {
 		s, err = parseDigits(ss)
-		if err != nil {
+		// 60 is a leap second, as in date.ParseISO.
+		if err != nil || s > 60 {
 			return 0, parseError(input)
 		}
 	}
-
-	c := New(h+offset, m, s, 0)
 
 	if fracs != "" {
 		fracs = (fracs + strings.Repeat("0", zeros))[:9]
@@ -158,10 +157,15 @@ func parseClockParts(input, hh, mm, ss, fracs string, zeros, mod, offset int) (c
 		if err != nil {
 			return 0, parseError(input)
 		}
-		c += Clock(ns)
 	}
 
-	return c, nil
+	// ISO-8601 allows 24:00:00 as midnight at the end of the day, but
+	// nothing beyond it; larger fields must not wrap into the next day.
+	if mod == 0 && (h > 24 || (h == 24 && (m > 0 || s > 0 || ns > 0))) {
+		return 0, parseError(input)
+	}
+
+	return New(h+offset, m, s, 0) + Clock(ns), nil
 }
 
 // parseDigits is like strconv.Atoi except that a sign is not allowed.
