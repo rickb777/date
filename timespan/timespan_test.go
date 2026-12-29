@@ -282,6 +282,22 @@ func TestTSParseInLocation(t *testing.T) {
 	}
 }
 
+func TestTSUnmarshalTextUsesLocalForZeroValue(t *testing.T) {
+	local := time.Local
+	time.Local = time.FixedZone("Local test zone", 2*60*60)
+	t.Cleanup(func() { time.Local = local })
+
+	var ts TimeSpan
+	if err := ts.UnmarshalText([]byte("20150120T111314/PT1M")); err != nil {
+		t.Fatal(err)
+	}
+
+	want := time.Date(2015, time.January, 20, 9, 13, 14, 0, time.UTC)
+	if got := ts.Start(); !got.Equal(want) {
+		t.Errorf("start = %v, want %v", got, want)
+	}
+}
+
 func TestTSParseInLocationErrors(t *testing.T) {
 	cases := []struct {
 		text string
