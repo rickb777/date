@@ -6,6 +6,7 @@ package timespan
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -301,6 +302,31 @@ func TestTSParseInLocationErrors(t *testing.T) {
 			ts, err := ParseRFC5545InLocation(c.text, time.UTC)
 			if err == nil {
 				t.Error(ts.String())
+			}
+		})
+	}
+}
+
+func TestTSParseInLocationErrorCause(t *testing.T) {
+	cases := []struct {
+		text, cause string
+	}{
+		{text: "2015XX27T101314/PT1H", cause: "parsing time"},
+		{text: "20150127T101314/2016XX27T101314", cause: "parsing time"},
+		{text: "20150127T101314/P1Z", cause: "P1Z"},
+		{text: "20150327T101314Z/", cause: "parsing time"},
+	}
+
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%d %s", i, c.text), func(t *testing.T) {
+			_, err := ParseRFC5545InLocation(c.text, time.UTC)
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			prefix := fmt.Sprintf("cannot parse %q: ", c.text)
+			cause, found := strings.CutPrefix(err.Error(), prefix)
+			if !found || !strings.Contains(cause, c.cause) {
+				t.Errorf("got %q, want %q followed by %q", err, prefix, c.cause)
 			}
 		})
 	}

@@ -283,7 +283,7 @@ func ParseRFC5545InLocation(text string, loc *time.Location) (ts TimeSpan, err e
 	}
 
 	if err != nil {
-		return TimeSpan{}, fmt.Errorf("cannot parse %q: ", text)
+		return TimeSpan{}, fmt.Errorf("cannot parse %q: %w", text, err)
 	}
 	return ts, err
 }
