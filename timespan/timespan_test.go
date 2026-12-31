@@ -190,6 +190,57 @@ func TestTSFormat(t *testing.T) {
 	}
 }
 
+func TestTSFormatDurationWhenClocksChange(t *testing.T) {
+	spring := time.Date(2015, 3, 28, 12, 0, 0, 0, london)  // the day before the clocks go forward
+	autumn := time.Date(2015, 10, 24, 12, 0, 0, 0, london) // the day before the clocks go back
+
+	cases := []struct {
+		mark     time.Time
+		duration time.Duration
+		exp      string
+	}{
+		{mark: spring, duration: 24 * time.Hour, exp: "20150328T120000/PT24H"},
+		{mark: spring, duration: 23 * time.Hour, exp: "20150328T120000/PT23H"},
+		{mark: spring, duration: 7 * 24 * time.Hour, exp: "20150328T120000/PT168H"},
+		{mark: spring.AddDate(0, 0, 1), duration: -24 * time.Hour, exp: "PT24H/20150329T120000"},
+		{mark: autumn, duration: 24 * time.Hour, exp: "20151024T120000/PT24H"},
+		{mark: autumn, duration: 25 * time.Hour, exp: "20151024T120000/PT25H"},
+		{mark: autumn.AddDate(0, 0, 1), duration: -24 * time.Hour, exp: "PT24H/20151025T120000"},
+		// the clocks change on a different day
+		{mark: spring.AddDate(0, 0, 1), duration: 26 * time.Hour, exp: "20150329T120000/P1DT2H"},
+		{mark: spring, duration: -7 * 24 * time.Hour, exp: "P1W/20150328T120000"},
+		// UTC is not affected
+		{mark: spring.UTC(), duration: 24 * time.Hour, exp: "20150328T120000Z/P1D"},
+	}
+
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("%d %s", i, c.exp), func(t *testing.T) {
+			ts1 := TimeSpanOf(c.mark, c.duration)
+			s := ts1.Format("", "/", true)
+			isEq(t, i, s, c.exp)
+
+			ts2, err := ParseRFC5545InLocation(s, c.mark.Location())
+			isEq(t, i, err, nil)
+			isEq(t, i, ts2.Start().Equal(ts1.Start()), true)
+			isEq(t, i, ts2.End().Equal(ts1.End()), true)
+		})
+	}
+}
+
+func TestTSFormatDurationEndingInRepeatedHour(t *testing.T) {
+	// End at the first 01:30, half an hour before the clocks go back.
+	start := time.Date(2026, 10, 24, 1, 30, 0, 0, london)
+	ts := TimeSpanOf(start, 24*time.Hour)
+	text := ts.Format("", "/", true)
+	got, err := ParseRFC5545InLocation(text, london)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.End().Equal(ts.End()) {
+		t.Errorf("%s ends at %v, want %v", text, got.End(), ts.End())
+	}
+}
+
 func TestTSMarshalText(t *testing.T) {
 	// use Berlin, which is UTC+1 or +2 in summer
 	berlin, _ := time.LoadLocation("Europe/Berlin")
