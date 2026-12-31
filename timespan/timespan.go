@@ -200,6 +200,10 @@ func (ts TimeSpan) Equal(us TimeSpan) bool {
 //
 // The separator between the two parts of the result would be "/" for RFC5545, but can be
 // anything.
+//
+// When useDuration is true, Format uses days and weeks only if adding them to the
+// mark time preserves the other endpoint. Otherwise it uses hours, e.g. "PT24H"
+// for 24 hours across a daylight saving change.
 func (ts TimeSpan) Format(layout, separator string, useDuration bool) string {
 	if layout == "" {
 		layout = RFC5545DateTimeLayout
@@ -222,14 +226,23 @@ func (ts TimeSpan) formatTwoTimestamps(layout, separator string) string {
 }
 
 func (ts TimeSpan) formatWithDuration(layout, separator string) string {
+	m := ts.mark.Format(layout)
 	if ts.duration < 0 {
-		p := period.NewOf(-ts.duration).Normalise(false)
-		return fmt.Sprintf("%s%s%s", p, separator, ts.mark.Format(layout))
-
-	} else {
-		p := period.NewOf(ts.duration).Normalise(false)
-		return fmt.Sprintf("%s%s%s", ts.mark.Format(layout), separator, p)
+		return fmt.Sprintf("%s%s%s", ts.period().Negate(), separator, m)
 	}
+	return fmt.Sprintf("%s%s%s", m, separator, ts.period())
+}
+
+// period converts the duration to a period, using days if possible. Days are not always
+// 24 hours long, so they are only used if adding the period to the mark time gives the
+// same result as adding the duration. Otherwise the largest unit is hours.
+func (ts TimeSpan) period() period.Period {
+	p := period.NewOf(ts.duration)
+	days := p.Normalise(false)
+	if t, _ := days.AddTo(ts.mark); t.Equal(ts.mark.Add(ts.duration)) {
+		return days
+	}
+	return p.Normalise(true)
 }
 
 // FormatRFC5545 formats the timespan as a string containing the start time and end time, or the
