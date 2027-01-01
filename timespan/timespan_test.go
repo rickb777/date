@@ -94,6 +94,9 @@ func TestTSExtendWithoutWrapping(t *testing.T) {
 func TestTSString(t *testing.T) {
 	s := BetweenTimes(t0327, t0328).String()
 	isEq(t, 0, s, "24h0m0s from 2015-03-27 00:00:00 to 2015-03-28 00:00:00")
+
+	s = TimeSpanOf(t0328, -90*time.Minute).String()
+	isEq(t, 0, s, "-1h30m0s from 2015-03-27 22:30:00 to 2015-03-28 00:00:00")
 }
 
 func TestTSEqual(t *testing.T) {

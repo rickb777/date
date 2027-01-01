@@ -122,7 +122,7 @@ func (ts TimeSpan) ExtendWithoutWrapping(d time.Duration) TimeSpan {
 
 // String produces a human-readable description of a time span.
 func (ts TimeSpan) String() string {
-	return fmt.Sprintf("%s from %s to %s", ts.duration, ts.mark.Format(TimestampFormat), ts.End().Format(TimestampFormat))
+	return fmt.Sprintf("%s from %s to %s", ts.duration, ts.Start().Format(TimestampFormat), ts.End().Format(TimestampFormat))
 }
 
 // In returns a TimeSpan adjusted from its current location to a new location. Because
